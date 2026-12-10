@@ -1,6 +1,7 @@
-import BetterSqlite3, { Database } from 'better-sqlite3'
+import BetterSqlite3 from 'better-sqlite3'
+import type { Database } from 'better-sqlite3'
 import consola from 'consola'
-import { EventHandlerRequest, H3Event } from 'h3'
+import type { EventHandlerRequest, H3Event } from 'h3'
 
 let db: Database | null = null
 export const getDB = (event: H3Event<EventHandlerRequest>) => {

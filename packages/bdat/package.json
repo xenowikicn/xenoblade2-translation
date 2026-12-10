@@ -17,16 +17,15 @@
     "build:db": "tsx scripts/generate-db.ts"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^7.6.9",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/progress": "^2.0.7",
-    "better-sqlite3": "^9.4.0",
-    "cheerio": "1.0.0-rc.12",
-    "dotenv": "^16.4.1",
-    "execa": "^8.0.1",
+    "better-sqlite3": "^13.2.0",
+    "cheerio": "^1.2.0",
+    "dotenv": "^18.0.10",
+    "execa": "^10.2.1",
     "progress": "^2.0.3",
-    "sqlite3": "^5.1.7",
-    "tsx": "^4.7.0",
-    "typescript": "^5.3.3",
-    "unbuild": "^2.0.0"
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "unbuild": "^3.6.1"
   }
 }

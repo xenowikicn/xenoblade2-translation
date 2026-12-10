@@ -1,4 +1,4 @@
-FROM node:20-alpine as builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ COPY . ./
 RUN cd packages/bdat && pnpm build && pnpm build:db
 RUN cd packages/app && pnpm build
 
-FROM node:20-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 

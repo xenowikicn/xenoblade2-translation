@@ -19,7 +19,7 @@
       </div>
     </header>
     <div class="px-4 mt-4 mb-2 flex gap-3 flex-wrap sm:flex-nowrap">
-      <Dropdown
+      <Select
         v-model="queryLanguage"
         option-label="name"
         option-value="code"
@@ -52,7 +52,6 @@
       scrollable
       scroll-height="flex"
       class="overflow-hidden mx-4 shadow"
-      :pt="{ root: 'bg-transparent' }"
     >
       <Column
         v-for="col of columns"
@@ -66,9 +65,6 @@
     <Paginator
       v-model:first="offset"
       v-model:rows="limit"
-      :pt="{
-        root: 'bg-transparent',
-      }"
       :rows-per-page-options="[10, 50, 100]"
       :total-records="count!"
     />
@@ -100,7 +96,7 @@ const useQuery = (key: string) => {
 
 const keywords = useQuery('k')
 
-const { locale, t } = useI18n()
+const { locale, t, setLocale } = useI18n()
 const queryLanguage = useCookie<Language>('queryLanguage', {
   default() {
     if (locale.value === 'zh-hans') {
@@ -117,8 +113,8 @@ const resultLanguages = useCookie<Language[]>('resultLanguages', {
 const i18nCookie = useCookie<string | undefined>('i18n')
 
 const detectedLocale = locale.value
-if (i18nCookie.value) {
-  locale.value = i18nCookie.value
+if (i18nCookie.value && i18nCookie.value !== locale.value) {
+  await setLocale(i18nCookie.value)
 }
 const i18n = computed<string>({
   get: () => i18nCookie.value || locale.value,
@@ -131,13 +127,13 @@ const i18n = computed<string>({
     } else {
       i18nCookie.value = value
     }
-    locale.value = value
+    setLocale(value)
   },
 })
 
-const menu = ref()
-const toggle = (event: any) => {
-  menu.value.toggle(event)
+const menu = ref<{ toggle: (event: Event) => void }>()
+const toggle = (event: Event) => {
+  menu.value?.toggle(event)
 }
 
 const offset = ref(0)
@@ -168,5 +164,12 @@ useFocus(keywordsInput, { initialValue: true })
 <style>
 body {
   background-image: url('~/assets/bg.jpg');
+  color: var(--p-text-color);
+}
+
+/* Unlayered rules win over PrimeVue's `@layer primevue`, unlike Tailwind utilities. */
+.p-datatable,
+.p-paginator {
+  background: transparent;
 }
 </style>
