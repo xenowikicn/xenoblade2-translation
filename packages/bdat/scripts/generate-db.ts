@@ -1,118 +1,114 @@
 import fsp from 'node:fs/promises'
 import path from 'node:path'
-import { tmpdir } from 'node:os'
-import { load } from 'cheerio'
-import { config } from 'dotenv'
 import ProgressBar from 'progress'
 import Database from 'better-sqlite3'
-import { $ } from 'execa'
-import { languages, Language } from '../src/share'
+import { languages, type Language } from '../src/share'
 
-config()
+// The dump ships as JSON under data/; BDAT_DUMP_DIR is for trying a fresher unpack without
+// touching the committed data.
+const dumpDir = path.resolve(process.env.BDAT_DUMP_DIR ?? 'data')
+const databaseFile = path.resolve(process.cwd(), 'dist/data.db')
+const textColumn = 'name'
 
-const languageFolderMap: { language: Language; folderName: string }[] = [
-  { language: 'jp', folderName: 'Japanese' },
-  { language: 'cn', folderName: 'SimpChinese' },
-  { language: 'tw', folderName: 'TradChinese' },
-  { language: 'gb', folderName: 'English' },
-  { language: 'fr', folderName: 'French' },
-  { language: 'ge', folderName: 'German' },
-  { language: 'it', folderName: 'Italian' },
-  { language: 'sp', folderName: 'Spanish' },
-  { language: 'kr', folderName: 'Korean' },
-]
+type BdatTable = {
+  schema: { name: string; type: number }[]
+  rows: ({ $id: number } & Record<string, unknown>)[]
+}
 
-const findHtmlFiles = async (dir: string) => {
-  const htmlFiles: string[] = []
-  async function readdir(startPath: string) {
-    const files = await fsp.readdir(startPath)
-    for (const file of files) {
-      const filePath = path.join(startPath, file)
-      const stats = await fsp.stat(filePath)
-      if (stats.isDirectory()) {
-        await readdir(filePath)
-      } else if (path.extname(filePath) === '.html') {
-        htmlFiles.push(filePath)
+const assertDumpExists = async () => {
+  const exists = await fsp.stat(dumpDir).then(
+    () => true,
+    () => false,
+  )
+  if (!exists) {
+    throw new Error(`bdat dump not found at ${dumpDir}, set BDAT_DUMP_DIR to an unpacked s2e dump`)
+  }
+}
+
+const collectTables = async (languageRoot: string) => {
+  const tables = new Map<string, string>()
+  const walk = async (dir: string) => {
+    for (const entry of await fsp.readdir(dir, { withFileTypes: true })) {
+      const entryPath = path.join(dir, entry.name)
+      if (entry.isDirectory()) {
+        await walk(entryPath)
+      } else if (entry.name.endsWith('.json')) {
+        tables.set(path.basename(entry.name, '.json'), entryPath)
       }
     }
   }
-  await readdir(dir)
-  return htmlFiles
+  await walk(languageRoot)
+  return tables
 }
 
-const compressedFilePath = './data/XC2LocalizedBDATs.tar.xz'
-const main = async () => {
-  const htmlDir = await fsp.mkdtemp(`${tmpdir()}${path.sep}`)
-  try {
-    await $`tar xf ${compressedFilePath} -C ${htmlDir}`
-    await findHtmlFiles(htmlDir)
-      .then((htmlFiles) => htmlFiles.filter((file) => file.includes('_ms')).sort())
-      .then(async (htmlFiles: string[]) => {
-        const bar = new ProgressBar('[:bar] :rate/s :percent :current/:total :etas :elapseds', {
-          total: htmlFiles.length,
-        })
-        const dbFile = path.resolve(process.cwd(), 'dist/data.db')
-
-        const db = new Database(dbFile)
-        db.exec('drop table if exists ms')
-        db.exec(`
-        CREATE TABLE ms (
-          file TEXT,
-          id INTEGER,
-          ${languages.map((language) => `${language} TEXT`).join(', ')},
-          PRIMARY KEY(file, id))
-      `)
-
-        const lanReg = /\w+(?=\/bdat)/
-        for (const htmlFile of htmlFiles) {
-          const languageFolderName = htmlFile.match(lanReg)?.[0]
-          if (!languageFolderName) {
-            throw new Error("can't resolve languageFolderName")
-          }
-          const language = languageFolderMap.find((item) => item.folderName === languageFolderName)?.language
-          if (!language) {
-            throw new Error("can't resolve language: " + languageFolderName)
-          }
-
-          const fileBasename = path.basename(htmlFile, '.html')
-          const html = await fsp.readFile(htmlFile, 'utf-8')
-          const $ = load(html)
-
-          const headers: string[] = []
-          $('table th').each((i, th) => {
-            headers.push($(th).text().trim())
-          })
-
-          const rows: { file: string; id: number; text: string }[] = []
-          $('table tr').each((i, row) => {
-            if (i === 0) return
-            const rowElements = $(row).find('td')
-            const rowData = rowElements.map((j, cell) => $(cell).text().trim())
-
-            const id = Number(rowData[headers.findIndex((header) => header === 'ID')])
-            const text = rowData[headers.findIndex((header) => header === 'name')]
-            rows.push({ file: fileBasename, id, text })
-          })
-
-          // insert data
-          const insert = db.prepare(`
-            INSERT INTO ms (file, id, ${language})
-            VALUES ($file, $id, $text)
-            ON CONFLICT(file, id)
-            DO UPDATE SET ${language}=$text;
-          `)
-          const insertRows = db.transaction((rows) => {
-            for (const row of rows) {
-              insert.run(row)
-            }
-          })
-          insertRows(rows)
-          bar.tick()
-        }
-      })
-  } finally {
-    await fsp.rm(htmlDir, { recursive: true })
+// Rows from all languages merge on (file, id), so a table present in only some languages would
+// silently hide those rows from the other languages' search results. Reject the dump up front.
+const assertSameTables = (tablesByLanguage: Map<Language, Map<string, string>>) => {
+  const referenceTables = tablesByLanguage.get(languages[0])!
+  for (const [language, tables] of tablesByLanguage) {
+    const missing = [...referenceTables.keys()].filter((table) => !tables.has(table))
+    const unexpected = [...tables.keys()].filter((table) => !referenceTables.has(table))
+    if (missing.length || unexpected.length) {
+      throw new Error(`${language} table set differs from ${languages[0]}: ${missing.length} missing, ${unexpected.length} unexpected`)
+    }
   }
+}
+
+const readLocalizedRows = async (tableFile: string) => {
+  const table: BdatTable = JSON.parse(await fsp.readFile(tableFile, 'utf-8'))
+  if (!table.schema.some((column) => column.name === textColumn)) {
+    throw new Error(`${tableFile} has no ${textColumn} column to index`)
+  }
+  return new Map(table.rows.map((row) => [row.$id, String(row[textColumn] ?? '')]))
+}
+
+const main = async () => {
+  await assertDumpExists()
+  const tablesByLanguage = new Map<Language, Map<string, string>>()
+  for (const language of languages) {
+    tablesByLanguage.set(language, await collectTables(path.join(dumpDir, language)))
+  }
+  assertSameTables(tablesByLanguage)
+  const tableNames = [...tablesByLanguage.get(languages[0])!.keys()].sort()
+
+  await fsp.mkdir(path.dirname(databaseFile), { recursive: true })
+  await fsp.rm(databaseFile, { force: true })
+  const db = new Database(databaseFile)
+  db.exec(`
+    CREATE TABLE ms (
+      file TEXT,
+      id INTEGER,
+      ${languages.map((language) => `${language} TEXT`).join(', ')},
+      PRIMARY KEY(file, id))
+  `)
+
+  const insertRow = db.prepare(`
+    INSERT INTO ms (file, id, ${languages.join(', ')})
+    VALUES ($file, $id, ${languages.map((language) => `$${language}`).join(', ')})
+  `)
+  const bar = new ProgressBar('[:bar] :rate/s :percent :current/:total :etas :elapseds', {
+    total: tableNames.length,
+  })
+
+  for (const tableName of tableNames) {
+    const rowsById = new Map<number, Partial<Record<Language, string>>>()
+    for (const language of languages) {
+      const rows = await readLocalizedRows(tablesByLanguage.get(language)!.get(tableName)!)
+      for (const [id, text] of rows) {
+        const texts = rowsById.get(id) ?? {}
+        texts[language] = text
+        rowsById.set(id, texts)
+      }
+    }
+    const insertTable = db.transaction((entries: [number, Partial<Record<Language, string>>][]) => {
+      for (const [id, texts] of entries) {
+        insertRow.run({ file: tableName, id, ...texts })
+      }
+    })
+    insertTable([...rowsById.entries()])
+    bar.tick()
+  }
+  db.close()
 }
 
 main()
