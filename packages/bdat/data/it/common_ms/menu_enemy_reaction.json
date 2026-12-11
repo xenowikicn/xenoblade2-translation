@@ -1,0 +1,1 @@
+{"schema":[{"name":"style","type":2},{"name":"name","type":7}],"rows":[{"$id":1,"style":149,"name":"Respingimento"},{"$id":2,"style":149,"name":"Soffio"},{"$id":3,"style":149,"name":"Fiaccamento"},{"$id":4,"style":149,"name":"Atterramento"},{"$id":5,"style":149,"name":"Lancio"},{"$id":6,"style":149,"name":"Schianto"},{"$id":7,"style":149,"name":"Nessuno"}]}

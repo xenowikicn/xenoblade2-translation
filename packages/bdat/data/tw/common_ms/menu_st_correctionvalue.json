@@ -1,0 +1,1 @@
+{"schema":[{"name":"style","type":2},{"name":"name","type":7}],"rows":[{"$id":1,"style":20,"name":"最大HP修正"},{"$id":2,"style":20,"name":"力量修正"},{"$id":3,"style":20,"name":"乙太力修正"},{"$id":4,"style":20,"name":"靈巧修正"},{"$id":5,"style":20,"name":"敏捷修正"},{"$id":6,"style":20,"name":"運氣修正"}]}

@@ -1,0 +1,1 @@
+{"schema":[{"name":"style","type":2},{"name":"name","type":7}],"rows":[{"$id":1,"style":15,"name":"受到伤害减少"},{"$id":2,"style":15,"name":"伤害输出提升"},{"$id":3,"style":15,"name":"回复瓶的回复量提升"},{"$id":4,"style":15,"name":"自动攻击仇恨值增加"},{"$id":5,"style":15,"name":"武技·必杀技仇恨值增加"},{"$id":6,"style":15,"name":"自动攻击仇恨值减少"},{"$id":7,"style":15,"name":"武技·必杀技仇恨值减少"}]}

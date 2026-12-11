@@ -1,0 +1,1 @@
+{"schema":[{"name":"style","type":2},{"name":"name","type":7}],"rows":[{"$id":1,"style":20,"name":"最大HP補正"},{"$id":2,"style":20,"name":"筋力補正"},{"$id":3,"style":20,"name":"エーテル力補正"},{"$id":4,"style":20,"name":"器用さ補正"},{"$id":5,"style":20,"name":"素早さ補正"},{"$id":6,"style":20,"name":"運補正"}]}

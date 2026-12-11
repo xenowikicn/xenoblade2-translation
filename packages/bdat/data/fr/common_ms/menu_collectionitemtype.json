@@ -1,0 +1,1 @@
+{"schema":[{"name":"style","type":2},{"name":"name","type":7}],"rows":[{"$id":1,"style":34,"name":"Arbres"},{"$id":2,"style":34,"name":"Fleurs"},{"$id":3,"style":34,"name":"Légumes"},{"$id":4,"style":34,"name":"Insectes"},{"$id":5,"style":34,"name":"Poissons"},{"$id":6,"style":34,"name":"Minerais"},{"$id":7,"style":34,"name":"Butin"},{"$id":8,"style":34,"name":"Mécanique"}]}

@@ -1,0 +1,1 @@
+{"schema":[{"name":"style","type":2},{"name":"name","type":7}],"rows":[{"$id":1,"style":15,"name":"받는 대미지 감소"},{"$id":2,"style":15,"name":"주는 대미지 상승"},{"$id":3,"style":15,"name":"회복 포트의 회복량 상승"},{"$id":4,"style":15,"name":"오토 어택 어그로 상승"},{"$id":5,"style":15,"name":"아츠 · 필살기 어그로 상승"},{"$id":6,"style":15,"name":"오토 어택 어그로 감소"},{"$id":7,"style":15,"name":"아츠 · 필살기 어그로 감소"}]}

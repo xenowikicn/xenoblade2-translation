@@ -1,0 +1,1 @@
+{"schema":[{"name":"style","type":2},{"name":"name","type":7}],"rows":[{"$id":1,"style":149,"name":"击退"},{"$id":2,"style":149,"name":"吹飞"},{"$id":3,"style":149,"name":"破防"},{"$id":4,"style":149,"name":"倒地"},{"$id":5,"style":149,"name":"浮空"},{"$id":6,"style":149,"name":"猛击"},{"$id":7,"style":149,"name":"无"}]}

@@ -1,0 +1,1 @@
+{"schema":[{"name":"style","type":2},{"name":"name","type":7}],"rows":[{"$id":1,"style":34,"name":"나무"},{"$id":2,"style":34,"name":"화초"},{"$id":3,"style":34,"name":"야채"},{"$id":4,"style":34,"name":"벌레"},{"$id":5,"style":34,"name":"물고기"},{"$id":6,"style":34,"name":"광석"},{"$id":7,"style":34,"name":"적이 떨어뜨린 것"},{"$id":8,"style":34,"name":"기계"}]}

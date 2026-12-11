@@ -1,0 +1,1 @@
+{"schema":[{"name":"style","type":2},{"name":"name","type":7}],"rows":[{"$id":1,"style":20,"name":"최대 HP 보정"},{"$id":2,"style":20,"name":"근력 보정"},{"$id":3,"style":20,"name":"에테르 보정"},{"$id":4,"style":20,"name":"손재주 보정"},{"$id":5,"style":20,"name":"속도 보정"},{"$id":6,"style":20,"name":"행운 보정"}]}

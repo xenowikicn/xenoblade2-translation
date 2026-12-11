@@ -1,0 +1,1 @@
+{"schema":[{"name":"style","type":2},{"name":"name","type":7}],"rows":[{"$id":1,"style":15,"name":"受到傷害減少"},{"$id":2,"style":15,"name":"給予的傷害量上升"},{"$id":3,"style":15,"name":"回復瓶的回復量上升"},{"$id":4,"style":15,"name":"自動攻擊仇恨值增加"},{"$id":5,"style":15,"name":"戰技和必殺技仇恨值增加"},{"$id":6,"style":15,"name":"自動攻擊仇恨值減少"},{"$id":7,"style":15,"name":"戰技和必殺技仇恨值減少"}]}

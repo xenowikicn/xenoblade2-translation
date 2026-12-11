@@ -1,0 +1,1 @@
+{"schema":[{"name":"style","type":2},{"name":"name","type":7}],"rows":[{"$id":1,"style":149,"name":"Repoussement"},{"$id":2,"style":149,"name":"Projection"},{"$id":3,"style":149,"name":"Déséquilibre"},{"$id":4,"style":149,"name":"Chute"},{"$id":5,"style":149,"name":"Éjection"},{"$id":6,"style":149,"name":"Commotion"},{"$id":7,"style":149,"name":"Aucun effet"}]}
